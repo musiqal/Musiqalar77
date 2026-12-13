@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10101a">
+<title>UzMusic 77</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#10101a;--panel:#1b1b29;--muted:#9b9bad;--accent:#7c4dff;--pink:#e64ba5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#34205c 0,transparent 35%),var(--bg);color:#fff;font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 16px calc(112px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}.brand{font-size:24px;font-weight:800;letter-spacing:-.8px}.brand span{color:#b58cff}.avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--pink));display:grid;place-items:center;font-size:21px}
+h2{font-size:19px;margin:24px 0 12px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.search{display:flex;gap:9px;background:var(--panel);border:1px solid #303044;border-radius:16px;padding:13px 15px;align-items:center}
+.search input{background:none;border:0;outline:0;color:#fff;width:100%;font-size:15px}
+.hero{margin-top:20px;padding:21px;border-radius:22px;background:linear-gradient(120deg,#7044dc,#bd438e);min-height:145px;position:relative;overflow:hidden}
+.hero:after{content:"♫";position:absolute;font-size:130px;right:18px;top:-20px;opacity:.16}.hero small{opacity:.85}.hero h2{font-size:25px;margin:8px 0}.hero p{font-size:13px;opacity:.85;margin:0}
+.pills{display:flex;gap:9px;overflow:auto;padding:2px 0 7px}.pill{border:1px solid #39394d;background:var(--panel);color:#ddd;border-radius:30px;padding:9px 15px;white-space:nowrap}.pill.active{background:#7448df;border-color:#7448df;color:white}
+.track{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #29293a}.cover{width:49px;height:49px;border-radius:13px;background:linear-gradient(135deg,#35265c,#9c4d9b);display:grid;place-items:center;font-size:22px;flex-shrink:0}.info{min-width:0;flex:1}.info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.info small{color:var(--muted);font-size:12px}.track button{border:0;background:#2a263d;color:#fff;border-radius:50%;width:39px;height:39px;font-size:16px}
+.action{width:100%;border:0;border-radius:15px;background:#28283a;color:white;padding:14px;font-weight:650;font-size:14px;margin-top:9px}.action.primary{background:linear-gradient(100deg,#7548e8,#a447bd)}
+.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:13px;line-height:1.6}
+.player{position:fixed;bottom:0;left:0;right:0;background:rgba(24,24,37,.96);backdrop-filter:blur(18px);border-top:1px solid #333347;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.player .cover{width:43px;height:43px}.playerinfo{flex:1;min-width:0}.playerinfo b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playerinfo small{color:var(--muted);font-size:11px}.play{border:0;border-radius:50%;width:42px;height:42px;background:#8053f0;color:#fff;font-size:18px}
+input[type=file]{display:none}.note{font-size:11px;color:#85859a;line-height:1.5;margin-top:12px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">♫ <span>UzMusic</span> 77</div><div class="sub">Musiqa olami — bitta joyda</div></div><div class="avatar">♫</div></header>
+<div class="search">⌕ <input id="search" placeholder="Musiqa yoki ijrochi qidiring..." autocomplete="off"></div>
+<section class="hero"><small>YANGI MUSIQA KAYFIYATI</small><h2>Sevimli qo‘shiqlaringiz</h2><p>O‘z musiqalaringizni qo‘shing va tinglang</p></section>
+<h2>Kategoriyalar</h2>
+<div class="pills"><button class="pill active" data-filter="all">Hammasi</button><button class="pill" data-filter="uz">O‘zbekcha</button><button class="pill" data-filter="foreign">Xorijiy</button><button class="pill" data-filter="local">Mening musiqalarim</button></div>
+<h2>Audio kutubxonangiz</h2>
+<div id="tracks"><div class="empty">Hozircha musiqa qo‘shilmagan.<br>Quyidagi tugma orqali telefoningizdan MP3 yoki audio fayl tanlang.</div></div>
+<label class="action primary" for="file">＋ Telefonimdan musiqa qo‘shish</label>
+<input id="file" type="file" accept="audio/*" multiple>
+<p class="note">Eslatma: bu tayyor Mini App interfeysi. Internetdagi qo‘shiqlar katalogi va qidiruvi uchun alohida musiqa manbasi/API kerak. Faqat foydalanish huquqingiz bor audio fayllarni yuklang.</p>
+<div class="player"><div class="cover">♫</div><div class="playerinfo"><b id="now">Musiqa tanlanmagan</b><small id="status">UzMusic 77</small></div><button class="play" id="toggle">▶</button></div>
+<audio id="audio"></audio>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#10101a');tg.setBackgroundColor('#10101a')}catch(e){}}
+const audio=document.getElementById('audio'),list=document.getElementById('tracks'),search=document.getElementById('search'),now=document.getElementById('now'),status=document.getElementById('status'),toggle=document.getElementById('toggle');
+let songs=[],filter='all',current=-1;
+function render(){const q=search.value.trim().toLowerCase();const shown=songs.map((s,i)=>({...s,i})).filter(s=>(filter==='all'||filter==='local'||s.kind===filter)&&(!q||(s.name+' '+s.artist).toLowerCase().includes(q)));
+if(!shown.length){list.innerHTML='<div class="empty">Mos musiqa topilmadi yoki hali audio qo‘shilmagan.</div>';return}
+list.innerHTML=shown.map(s=>`<div class="track"><div class="cover">♫</div><div class="info"><b>${escapeHtml(s.name)}</b><small>${escapeHtml(s.artist)}</small></div><button aria-label="Tinglash" data-play="${s.i}">▶</button></div>`).join('');
+list.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>play(Number(b.dataset.play))));
+}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function play(i){current=i;audio.src=songs[i].url;now.textContent=songs[i].name;status.textContent=songs[i].artist;audio.play().then(()=>toggle.textContent='Ⅱ').catch(()=>{status.textContent='Ijro etib bo‘lmadi';toggle.textContent='▶'});render()}
+document.getElementById('file').addEventListener('change',e=>{[...e.target.files].forEach(f=>songs.push({name:f.name.replace(/\.[^.]+$/,''),artist:'Telefoningizdan qo‘shilgan audio',url:URL.createObjectURL(f),kind:'local'}));filter='all';document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='all'));render();e.target.value=''});
+search.addEventListener('input',render);
+document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{filter=p.dataset.filter;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('active',x===p));render()}));
+toggle.addEventListener('click',()=>{if(current<0){document.getElementById('file').click();return}if(audio.paused){audio.play();toggle.textContent='Ⅱ'}else{audio.pause();toggle.textContent='▶'}});
+audio.addEventListener('ended',()=>toggle.textContent='▶');
+</script>
+</body>
+</html>
